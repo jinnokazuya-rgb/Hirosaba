@@ -137,7 +137,7 @@ const TR_KEY=KEY+'-trophy-v1';
 const TR_TYPES=[{name:'栄光',color:'#957000'},{name:'平和',color:'#27804d'},{name:'功績',color:'#bb4155'}];
 const TR_POINTS=[1,2,3,5,6,7,10,11,15];
 // Fixed trophy-only members. These IDs are deliberately independent of the office roster.
-const TR_MAIN_MEMBERS=[{id:'tr-main-jinno',name:'陣乃'},{id:'tr-main-cha',name:'茶'},{id:'tr-main-mii',name:'みぃ'},{id:'tr-main-895',name:'895'}];
+const TR_MAIN_MEMBERS=[{id:'tr-main-jinno',name:'陣乃'},{id:'tr-main-cha',name:'茶'},{id:'tr-main-mii',name:'みぃ'},{id:'tr-main-895',name:'895'},{id:'tr-main-sacchin',name:'さっちん'}];
 function trRoster(){
  return [...TR_MAIN_MEMBERS.map(m=>({...m})),...data.filter(m=>!TR_MAIN_MEMBERS.some(x=>x.name===m.name)).map(m=>({id:m.trophyMemberId,name:m.name,join:m.join}))];
 }
