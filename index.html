@@ -136,6 +136,26 @@ function addDemo(){if(data.length&&!confirm('サンプルメンバーを追加�
 const TR_KEY=KEY+'-trophy-v1';
 const TR_TYPES=[{name:'栄光',color:'#957000'},{name:'平和',color:'#27804d'},{name:'功績',color:'#bb4155'}];
 const TR_POINTS=[1,2,3,5,6,7,10,11,15];
+// Fixed trophy-only members. These IDs are deliberately independent of the office roster.
+const TR_MAIN_MEMBERS=[{id:'tr-main-jinno',name:'陣乃'},{id:'tr-main-cha',name:'茶'},{id:'tr-main-mii',name:'みぃ'},{id:'tr-main-895',name:'895'}];
+function trRoster(){
+ return [...TR_MAIN_MEMBERS.map(m=>({...m})),...data.filter(m=>!TR_MAIN_MEMBERS.some(x=>x.name===m.name)).map(m=>({id:m.trophyMemberId,name:m.name,join:m.join}))];
+}
+function trCanonicalMember(m){
+ const current=data.find(x=>x.trophyMemberId===m.id);
+ const fixed=TR_MAIN_MEMBERS.find(x=>x.id===m.id||x.name===m.name||x.name===current?.name);
+ return fixed?{...m,id:fixed.id,name:fixed.name}:m;
+}
+function trCanonicalMembers(list){
+ const byId=new Map();
+ list.map(trCanonicalMember).forEach(m=>{const old=byId.get(m.id);if(!old||(old.points==null&&m.points!=null))byId.set(m.id,m)});
+ return [...byId.values()];
+}
+function trDraftRoster(){
+ const names=trRoster();
+ trDraft.members.forEach(m=>{if(!names.some(n=>n.id===m.id))names.push(m)});
+ return names;
+}
 const trId=()=>globalThis.crypto?.randomUUID?.()||('tr-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
 const trInt=(v,min=0,max=999999999)=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=min&&v<=max;
 const trReadNum=(v,min=0,max=999999999)=>v===''?null:(/^\d+$/.test(v)&&trInt(Number(v),min,max)?Number(v):NaN);
@@ -214,13 +234,25 @@ function trReplay(state=trophyData){
  for(let k=0;k<3;k++){const next=state.requirements.map((x,i)=>{let d={...x};Object.entries(p.inferred[i]).forEach(([lv,set])=>{if(!d[lv]&&set.size===1)d[lv]={value:[...set][0],status:'estimated',inferred:true}});return d});if(JSON.stringify(db)===JSON.stringify(next))break;db=next;p=pass(db)}
  const usage=new Map();
  p.rows.forEach(row=>{
-  const {r}=row;row.alloc=r.members.map(m=>({...m,known:m.points??null,auto:false}));
+  const {r}=row;row.alloc=trCanonicalMembers(r.members).map(m=>({...m,known:m.points??null,auto:false}));
   const stats=id=>usage.get(r.day+'|'+id)||{points:0,actions:0};
   const minActions=n=>Math.floor(n/5)+(n%5);
-  if(r.complete&&row.total!=null&&row.total>0&&row.alloc.length===1&&row.alloc[0].known==null&&TR_POINTS.includes(row.total)){
-   const u=stats(row.alloc[0].id);if(u.points+row.total<=15&&u.actions+minActions(row.total)<=3){row.alloc[0].known=row.total;row.alloc[0].auto=true}
+  // A single selected member receives the exact delta; a full 15 points per
+  // selected member is the only unambiguous multi-member maximum allocation.
+  // Keep inferred values derived so historical corrections are recalculated.
+  const canAssign=(m,n)=>{const u=stats(m.id);return TR_POINTS.includes(n)&&u.points+n<=15&&u.actions+minActions(n)<=3};
+  let autoIssue='';
+  if(row.total!=null&&row.total>0&&row.alloc.length===1&&row.alloc[0].known==null){
+   const m=row.alloc[0];
+   if(canAssign(m,row.total)){m.known=row.total;m.auto=true}
+   else autoIssue='1人分の自動確定ができません（1日15点・3回、点数の組み合わせを確認）';
+  }else if(row.total!=null&&row.total>0&&row.alloc.length>1&&row.total===15*row.alloc.length){
+   const pending=row.alloc.filter(m=>m.known==null);
+   if(row.alloc.every(m=>m.known==null||m.known===15)&&pending.every(m=>canAssign(m,15))){
+    pending.forEach(m=>{m.known=15;m.auto=true});
+   }else if(pending.length)autoIssue='各15点の自動確定ができません（既存の強化点数または選択内容を確認）';
   }
-  row.warnings=[];
+  row.warnings=autoIssue?[autoIssue]:[];
   let assigned=0,unassigned=0;
   row.alloc.forEach(m=>{const u=stats(m.id);if(m.known==null){u.actions++;unassigned++}else{u.points+=m.known;u.actions+=minActions(m.known);assigned+=m.known}
    if(u.points>15||u.actions>3)row.warnings.push(m.name+'：1日3回・15点の上限を確認');
@@ -231,7 +263,7 @@ function trReplay(state=trophyData){
  return {...p,db};
 }
 function trMoveDay(n){let dt=gameDateObj(trViewDay||dkey());dt.setDate(dt.getDate()+n);trViewDay=fmtKey(dt);renderTrophy()}
-function trMemberName(m){return data.find(x=>x.trophyMemberId===m.id)?.name||m.name}
+function trMemberName(m){const c=trCanonicalMember(m);return TR_MAIN_MEMBERS.find(x=>x.id===c.id)?.name||data.find(x=>x.trophyMemberId===c.id)?.name||c.name}
 function trDateDisplay(s){return s.replaceAll('-','/')}
 function trPeriodMatch(day){if(trPeriod==='month')return day.slice(0,7)===trViewDay.slice(0,7);if(trPeriod==='week')return scoreWeekKey(day)===scoreWeekKey(trViewDay);return day===trViewDay}
 function renderTrophy(){
@@ -243,26 +275,26 @@ function renderTrophy(){
  const rows=p.rows.filter(x=>x.r.day===trViewDay);
  const known=rows.reduce((s,x)=>s+x.known,0),pending=rows.filter(x=>x.total==null).length;
  document.getElementById('trHistory').innerHTML=`<div class="tr-split"><b>${trDateDisplay(trViewDay)}　${rows.length}件</b><b class="tr-good">確定 ${trFmt(known)}点${pending?` ＋ 未確定${pending}件`:''}</b></div>`+(rows.length?rows.map(x=>`<div class="tr-history-item"><div class="tr-split"><b>${x.r.hour}時台</b><div class="tr-row"><button class="ghost" onclick="trEditRecord('${esc(x.r.id)}')">編集</button><button class="ghost danger" onclick="trDeleteRecord('${esc(x.r.id)}')">削除</button></div></div><div class="tr-cardgrid" style="margin:7px 0">${x.changes.map((c,i)=>`<div class="tr-card" style="--tr-color:${TR_TYPES[i].color}"><div class="tr-title">${TR_TYPES[i].name}　${trDeltaText(c)}</div><div class="tr-muted">${c.lv!==x.before[i].lv?'Lv.'+x.before[i].lv+' → ':''}Lv.${c.lv}<br>${trFmt(x.before[i].rest)} → ${trFmt(c.rest)}</div></div>`).join('')}</div><div>${x.alloc.length?x.alloc.map(m=>`<span class="tr-chip">${esc(trMemberName(m))}：${m.known==null?'点数未確定':m.known+'点'+(m.auto?'（自動）':'')}</span>`).join(''):'<span class="tr-muted">強化者未確認</span>'}</div>${[...x.changes.map(c=>c.issue).filter(Boolean),...x.warnings].map(w=>`<div class="tr-warn tr-muted">${esc(w)}</div>`).join('')}</div>`).join(''):'<p class="tr-muted">この日の記録はありません。</p>');
- const stats=new Map(data.map(m=>[m.trophyMemberId,{name:m.name,days:new Set(),points:0,unknown:0,active:true,eligible:!m.join||m.join<=trViewDay}]));
+ const stats=new Map(trRoster().map(m=>[m.id,{name:m.name,days:new Set(),points:0,unknown:0,active:true,eligible:!m.join||m.join<=trViewDay}]));
  p.rows.filter(x=>trPeriodMatch(x.r.day)).forEach(x=>x.alloc.forEach(m=>{let s=stats.get(m.id);if(!s){s={name:m.name,days:new Set(),points:0,unknown:0,active:false,eligible:true};stats.set(m.id,s)}s.days.add(x.r.day);if(m.known==null)s.unknown++;else s.points+=m.known}));
  document.getElementById('trMemberStats').innerHTML=`<table class="tr-table"><thead><tr><th>メンバー</th><th>確認</th><th>確定点</th><th>点数未確定</th></tr></thead><tbody>${[...stats.values()].map(m=>`<tr><td>${esc(m.name)}${!m.active?' <span class="tiny">退所</span>':''}</td><td class="${m.days.size?'tr-good':''}">${m.days.size?(trPeriod==='day'?'✓ 強化済':m.days.size+'日'):'未確認'}</td><td>${m.points?m.points:'─'}</td><td>${m.unknown?m.unknown+'件':'─'}</td></tr>`).join('')||'<tr><td colspan="4">メンバーがいません</td></tr>'}</tbody></table>`;
 }
 function trOpenRecord(id){
  trEnsureIds();const existing=trophyData.records.find(r=>r.id===id);
  trDraft=existing?JSON.parse(JSON.stringify(existing)):{id:trId(),day:trViewDay||dkey(),hour:new Date().getHours(),seq:Date.now(),values:TR_TYPES.map(()=>({rest:null,points:null,mode:'auto'})),members:[],complete:false};
+ trDraft.members=trCanonicalMembers(trDraft.members);
  const box=document.getElementById('trEditor');document.getElementById('trSettings').hidden=true;box.hidden=false;
- box.innerHTML=`<div class="tr-split"><h3>${existing?'記録編集':'強化記録を追加'}</h3><button class="ghost" onclick="trCloseRecord()">閉じる</button></div><div class="tr-fields"><label>ゲーム内日付<input type="date" id="trDate" value="${trDraft.day}" onchange="trPreview()"></label><label>時間帯<select id="trHour" onchange="trPreview()">${Array.from({length:24},(_,i)=>(i+5)%24).map(h=>`<option value="${h}" ${h===trDraft.hour?'selected':''}>${h}時台</option>`).join('')}</select></label></div><p class="tr-muted">変動した残り必要値だけ入力してください。空欄は変動なし。点数だけ分かる場合は、判明点を入力すると残り値を自動計算します。</p><div class="tr-editgrid">${TR_TYPES.map((t,i)=>`<div class="tr-card" style="--tr-color:${t.color}"><div class="tr-title">${t.name}のトロフィー</div><div class="tr-muted" id="trPrior${i}"></div><label class="tr-input-label">次のレベルまで（残り値）<input id="trRest${i}" type="number" min="0" step="1" inputmode="numeric" placeholder="変動なし" value="${trDraft.values[i].rest??''}" oninput="trPreview()"></label><label class="tr-input-label">判明した強化点（任意）<input id="trPoint${i}" type="number" min="0" step="1" inputmode="numeric" placeholder="不明" value="${trDraft.values[i].points??''}" oninput="trPreview()"></label><label class="tr-input-label">レベルアップ<select id="trMode${i}" onchange="trPreview()"><option value="auto">自動判定</option><option value="up">あり</option><option value="same">なし</option></select></label><div id="trResult${i}" class="tr-muted"></div></div>`).join('')}</div><div id="trPreviewTotal" class="tr-info" style="margin-top:8px"></div><h3 style="margin-top:14px">強化したメンバー（複数選択）</h3><div id="trMemberGrid" class="tr-membergrid"></div><div id="trSelected"></div><label class="tr-muted" style="display:flex;align-items:center;gap:5px;margin-top:10px"><input type="checkbox" id="trComplete" ${trDraft.complete?'checked':''} onchange="trPreview()">この時間帯の強化者は全員特定済み</label><p class="tr-muted">誰が何点か不明なら未確定のまま保存。全員特定済みで1人だけの場合は、確定合計点を上限内で自動割り当てします。</p><div class="actions"><button class="ghost" onclick="trCloseRecord()">取消</button><button class="primary" onclick="trSaveRecord()">保存</button></div>`;
+ box.innerHTML=`<div class="tr-split"><h3>${existing?'記録編集':'強化記録を追加'}</h3><button class="ghost" onclick="trCloseRecord()">閉じる</button></div><div class="tr-fields"><label>ゲーム内日付<input type="date" id="trDate" value="${trDraft.day}" onchange="trPreview()"></label><label>時間帯<select id="trHour" onchange="trPreview()">${Array.from({length:24},(_,i)=>(i+5)%24).map(h=>`<option value="${h}" ${h===trDraft.hour?'selected':''}>${h}時台</option>`).join('')}</select></label></div><p class="tr-muted">変動した残り必要値だけ入力してください。空欄は変動なし。点数だけ分かる場合は、判明点を入力すると残り値を自動計算します。</p><div class="tr-editgrid">${TR_TYPES.map((t,i)=>`<div class="tr-card" style="--tr-color:${t.color}"><div class="tr-title">${t.name}のトロフィー</div><div class="tr-muted" id="trPrior${i}"></div><label class="tr-input-label">次のレベルまで（残り値）<input id="trRest${i}" type="number" min="0" step="1" inputmode="numeric" placeholder="変動なし" value="${trDraft.values[i].rest??''}" oninput="trPreview()"></label><label class="tr-input-label">判明した強化点（任意）<input id="trPoint${i}" type="number" min="0" step="1" inputmode="numeric" placeholder="不明" value="${trDraft.values[i].points??''}" oninput="trPreview()"></label><label class="tr-input-label">レベルアップ<select id="trMode${i}" onchange="trPreview()"><option value="auto">自動判定</option><option value="up">あり</option><option value="same">なし</option></select></label><div id="trResult${i}" class="tr-muted"></div></div>`).join('')}</div><div id="trPreviewTotal" class="tr-info" style="margin-top:8px"></div><h3 style="margin-top:14px">強化したメンバー（複数選択）</h3><div id="trMemberGrid" class="tr-membergrid"></div><div id="trSelected"></div><label class="tr-muted" style="display:flex;align-items:center;gap:5px;margin-top:10px"><input type="checkbox" id="trComplete" ${trDraft.complete?'checked':''} onchange="trPreview()">この時間帯の強化者は全員特定済み（整合性確認・任意）</label><p class="tr-muted">1人選択なら確定合計点を自動割り当て。複数人の場合は合計が人数×15点のとき各15点を自動確定します。それ以外は手入力または点数未確定で保存できます。</p><div class="actions"><button class="ghost" onclick="trCloseRecord()">取消</button><button class="primary" onclick="trSaveRecord()">保存</button></div>`;
  trDraft.values.forEach((v,i)=>document.getElementById('trMode'+i).value=v.mode);trRenderMemberGrid();trPreview();box.scrollIntoView({block:'center',behavior:'smooth'});
 }
 function trEditRecord(id){trOpenRecord(id)}
 function trCloseRecord(){trDraft=null;document.getElementById('trEditor').hidden=true;document.getElementById('trEditor').innerHTML=''}
 function trRenderMemberGrid(){
- const names=data.map(m=>({id:m.trophyMemberId,name:m.name}));
- trDraft.members.forEach(m=>{if(!names.some(n=>n.id===m.id))names.push(m)});
- document.getElementById('trMemberGrid').innerHTML=names.map((m,i)=>`<button type="button" aria-pressed="${trDraft.members.some(n=>n.id===m.id)}" onclick="trToggleMember(${i})">${esc(m.name)}${!data.some(x=>x.trophyMemberId===m.id)?'（退所）':''}</button>`).join('')||'<span class="tr-muted">メンバーがいません</span>';
- document.getElementById('trSelected').innerHTML=trDraft.members.map((m,i)=>`<div class="tr-memberrow"><b>${esc(trMemberName(m))}</b><select aria-label="${esc(m.name)}の確定点数" onchange="trDraft.members[${i}].points=this.value===''?null:Number(this.value);trPreview()"><option value="">点数未確定</option>${TR_POINTS.map(n=>`<option value="${n}" ${m.points===n?'selected':''}>${n}点</option>`).join('')}</select></div>`).join('');
+ const names=trDraftRoster(),active=trRoster();
+ document.getElementById('trMemberGrid').innerHTML=names.map((m,i)=>`<button type="button" aria-pressed="${trDraft.members.some(n=>n.id===m.id)}" onclick="trToggleMember(${i})">${esc(m.name)}${!active.some(x=>x.id===m.id)?'（退所）':''}</button>`).join('')||'<span class="tr-muted">メンバーがいません</span>';
+ document.getElementById('trSelected').innerHTML=trDraft.members.map((m,i)=>`<div class="tr-memberrow"><b>${esc(trMemberName(m))}</b><select aria-label="${esc(m.name)}の確定点数" onchange="trDraft.members[${i}].points=this.value===''?null:Number(this.value);trPreview()"><option value="" id="trAutoPoint${i}">自動判定（未確定）</option>${TR_POINTS.map(n=>`<option value="${n}" ${m.points===n?'selected':''}>${n}点</option>`).join('')}</select></div>`).join('');
 }
-function trToggleMember(i){const names=data.map(m=>({id:m.trophyMemberId,name:m.name}));trDraft.members.forEach(m=>{if(!names.some(n=>n.id===m.id))names.push(m)});let m=names[i];if(!m)return;const old=trDraft.members.findIndex(x=>x.id===m.id);if(old>=0)trDraft.members.splice(old,1);else trDraft.members.push({...m,points:null});trRenderMemberGrid();trPreview()}
+function trToggleMember(i){const names=trDraftRoster();let m=names[i];if(!m)return;const old=trDraft.members.findIndex(x=>x.id===m.id);if(old>=0)trDraft.members.splice(old,1);else trDraft.members.push({...m,points:null});trRenderMemberGrid();trPreview()}
 function trReadDraft(){
  const d=JSON.parse(JSON.stringify(trDraft));d.day=document.getElementById('trDate').value;d.hour=Number(document.getElementById('trHour').value);d.complete=document.getElementById('trComplete').checked;
  d.values=TR_TYPES.map((_,i)=>({rest:trReadNum(document.getElementById('trRest'+i).value),points:trReadNum(document.getElementById('trPoint'+i).value),mode:document.getElementById('trMode'+i).value}));
@@ -272,8 +304,9 @@ function trReadDraft(){
 function trPreview(){
  try{const d=trReadDraft(),p=trReplay({...trophyData,records:[...trophyData.records.filter(r=>r.id!==d.id),d]}),x=p.rows.find(x=>x.r.id===d.id);
  x.changes.forEach((c,i)=>{document.getElementById('trPrior'+i).textContent='前回 Lv.'+x.before[i].lv+' ／ 残り '+trFmt(x.before[i].rest);document.getElementById('trResult'+i).textContent='→ Lv.'+c.lv+' ／ 残り '+trFmt(c.rest)+' ／ '+trDeltaText(c)+(c.estimated?'（残り値推定）':'')+(c.issue?'｜'+c.issue:'')});
+ x.alloc.forEach((m,i)=>{const el=document.getElementById('trAutoPoint'+i);if(el)el.textContent=m.auto?'自動確定 '+m.known+'点':'自動判定（未確定）'});
  document.getElementById('trPreviewTotal').textContent=(x.total==null?'確定 '+trFmt(x.known)+'点 ＋ 未確定':'合計 '+trFmt(x.total)+'点')+(x.warnings.length?' ｜ '+x.warnings.join(' / '):'');
- return {d,x,p};}catch(e){document.getElementById('trPreviewTotal').textContent=e.message;return null}
+ return {d,x,p};}catch(e){trDraft?.members.forEach((_,i)=>{const el=document.getElementById('trAutoPoint'+i);if(el)el.textContent='自動判定（未確定）'});document.getElementById('trPreviewTotal').textContent=e.message;return null}
 }
 function trSaveRecord(){const result=trPreview();if(!result)return alert('入力内容をご確認ください');const {d,x,p}=result;
  const b=x.changes.find(c=>c.issue&&!c.issue.includes('DB'));
