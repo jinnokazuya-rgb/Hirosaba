@@ -75,6 +75,23 @@
 .tr-audit-hour-bad{background:#fff1f2}
 .tr-audit-inline,.tr-audit-joint{display:block;font-weight:750;font-size:10px;margin-top:3px;line-height:1.3;overflow-wrap:anywhere}
 .tr-audit-inline{color:#be123c}.tr-audit-joint{color:#92400e}
+.tr-daily-heading{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;min-width:0}
+.tr-daily-heading h3{margin:0}
+.tr-daily-badge{display:inline-flex;align-items:center;border:1px solid;border-radius:7px;padding:3px 7px;font-size:12px;font-weight:750;line-height:1.4}
+.tr-daily{border:1px solid #cbd5e1;background:#fff;border-radius:10px;margin:0 0 10px;padding:10px 12px;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.tr-daily-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 0 5px}
+.tr-daily-grid>div{min-width:0}
+.tr-daily-grid b{display:block;font-size:20px;line-height:1.25;font-variant-numeric:tabular-nums}
+.tr-daily-grid .tr-muted{display:block;font-size:11px}
+.tr-daily-ok{color:#166534;background:#f0fdf4;border-color:#bbf7d0}
+.tr-daily-bad{color:#9f1239;background:#fff1f2;border-color:#fda4af}
+.tr-daily-pending{color:#92400e;background:#fffbeb;border-color:#fde68a}
+.tr-daily-none{color:#475569;background:#f8fafc;border-color:#cbd5e1}
+.tr-daily .tr-daily-explanation{font-weight:700;margin-top:4px}
+.tr-daily details{margin-top:5px;color:#475569}
+.tr-daily details summary{cursor:pointer;font-weight:650}
+.tr-daily details div{margin-top:3px}
+@media(max-width:400px){.tr-daily{padding:8px}.tr-daily-grid{gap:4px}.tr-daily-grid b{font-size:18px}}
 </style></head><body><header><div class="head"><div><h1>事務所メンバー管理</h1><div class="date" id="today"></div></div><button class="primary" onclick="openAdd()">＋ メンバー</button></div><div class="tabs"><button class="tab active" id="tabToday" onclick="showTab('todayPanel')">今日①</button><button class="tab" id="tabToday2" onclick="showTab('todayPanel2')">今日②</button><button class="tab" id="tabWeek" onclick="showTab('weekPanel')">週間一覧</button><button class="tab" id="tabHistory" onclick="showTab('historyPanel')">履歴</button><button class="tab" id="tabTrophy" onclick="showTab('trophyPanel')">トロフィー強化</button></div></header><main class="wrap"><section class="panel active" id="todayPanel"><div class="today-sticky"><section class="summary"><div class="sum"><b id="members">0</b><span>在籍</span></div><div class="sum"><b id="battle">0/0</b><span>対抗戦確認</span></div><div class="sum"><b id="gift">0/0</b><span>差し入れ確認</span></div><div class="sum last-score"><span>最終スコア入力</span><div class="last-score-content">未入力</div></div></section><div class="toolbar"><button class="ghost" onclick="resetToday()">今日のチェックをリセット</button><button class="ghost" onclick="openReorder()">メンバー並べ替え</button><button class="ghost" onclick="openBulk()">まとめて登録</button><button class="ghost" onclick="exportBackup()">バックアップ保存</button><button class="ghost" onclick="document.getElementById('backupFile').click()">バックアップ復元</button><input class="fileinput" id="backupFile" type="file" accept="application/json,.json"></div></div><section class="cards" id="cards"></section></section><section class="panel" id="todayPanel2"><div class="today-sticky"><section class="summary"><div class="sum"><b id="members2">0</b><span>在籍</span></div><div class="sum"><b id="battle2">0/0</b><span>対抗戦確認</span></div><div class="sum"><b id="gift2">0/0</b><span>差し入れ確認</span></div><div class="sum last-score"><span>最終スコア入力</span><div class="last-score-content">未入力</div></div></section><div class="toolbar"><button class="ghost" onclick="resetToday()">今日のチェックをリセット</button><button class="ghost" onclick="openReorder()">メンバー並べ替え</button><button class="ghost" onclick="openBulk()">まとめて登録</button><button class="ghost" onclick="exportBackup()">バックアップ保存</button><button class="ghost" onclick="document.getElementById('backupFile').click()">バックアップ復元</button></div></div><section class="cards" id="cards2"></section></section><section class="panel" id="weekPanel"><div class="weeknav"><button class="ghost" onclick="moveWeek(-1)">‹ 前週</button><div class="weektitle" id="weekTitle"></div><button class="ghost" onclick="moveWeek(1)">翌週 ›</button></div><div class="weekmodes"><button class="ghost" data-week-mode="all" onclick="setWeekMode('all')">総合</button><button class="ghost" data-week-mode="battle" onclick="setWeekMode('battle')">対抗戦</button><button class="ghost" data-week-mode="gift" onclick="setWeekMode('gift')">差し入れ</button></div><div class="historylegend" id="weekLegend"></div><div class="tablewrap" id="weekTable"></div></section><section class="panel" id="historyPanel"><div class="historycontrols"><button class="ghost" onclick="moveHistoryWeek(-1)">‹ 前週</button><button class="ghost" onclick="historyWeekOffset=0;renderHistory()">今週</button><button class="ghost" onclick="moveHistoryWeek(1)">翌週 ›</button><b id="historyTitle"></b><button class="ghost" onclick="exportHistoryCSV(false)">この週をCSV</button><button class="ghost" onclick="exportHistoryCSV(true)">全履歴をCSV</button></div><div class="historylegend"><span><i class="dot hgood"></i>完了</span><span><i class="dot hwarn"></i>一部</span><span><i class="dot hbad"></i>未完了</span><span><i class="dot hna"></i>対象外</span><span>セルをタップすると詳細</span></div><div class="historysummary"><div class="sum"><b id="histComplete">0</b><span>完了セル</span></div><div class="sum"><b id="histPartial">0</b><span>一部セル</span></div><div class="sum"><b id="histMissing">0</b><span>未完了セル</span></div></div><div class="tablewrap" id="historyTable"></div><div class="csvnote" style="margin-top:8px">CSVはExcel・Googleスプレッドシート等で開けます。バックアップJSONとは別に、閲覧・集計用として出力します。</div></section><section class="panel" id="trophyPanel">
   <div id="trSticky" class="tr-sticky">
   <div class="tr-head"><h2>トロフィー強化</h2><div class="tr-row"><button class="ghost" onclick="trShowSettings('base')">初期値設定</button><button class="ghost" onclick="trShowSettings('db')">必要値DB</button></div></div>
@@ -83,7 +100,7 @@
   </div>
   <div id="trEditor" class="card tr-section" hidden></div>
   <div id="trSettings" class="card tr-section" hidden></div>
-  <section class="tr-section" id="trLogSection"><div class="tr-head"><h3>強化記録</h3><div class="tr-row"><button class="ghost" onclick="trMoveDay(-1)">‹</button><input type="date" id="trViewDate" aria-label="記録日" onchange="trViewDay=this.value;renderTrophy()"><button class="ghost" onclick="trMoveDay(1)">›</button><button class="ghost" onclick="trViewDay=dkey();renderTrophy()">今日</button></div></div><div class="tr-log-tabs" aria-label="記録表示"><button id="trViewHours" type="button" aria-pressed="true" onclick="trShowLog('hours')">時間帯一覧</button><button id="trViewChecks" type="button" aria-pressed="false" onclick="trShowLog('checks')">チェック別詳細</button></div><div id="trDaySummary" class="tr-muted" style="margin-bottom:8px"></div><div id="trHistory" class="card"></div><div id="trDetails" class="card" hidden></div></section>
+  <section class="tr-section" id="trLogSection"><div class="tr-head"><div class="tr-daily-heading"><h3>強化記録</h3><span id="trDailyBadge" class="tr-daily-badge tr-daily-none" aria-live="polite"></span></div><div class="tr-row"><button class="ghost" onclick="trMoveDay(-1)">‹</button><input type="date" id="trViewDate" aria-label="記録日" onchange="trViewDay=this.value;renderTrophy()"><button class="ghost" onclick="trMoveDay(1)">›</button><button class="ghost" onclick="trViewDay=dkey();renderTrophy()">今日</button></div></div><div id="trDailyReconcile" class="tr-daily tr-daily-none"></div><div class="tr-log-tabs" aria-label="記録表示"><button id="trViewHours" type="button" aria-pressed="true" onclick="trShowLog('hours')">時間帯一覧</button><button id="trViewChecks" type="button" aria-pressed="false" onclick="trShowLog('checks')">チェック別詳細</button></div><div id="trDaySummary" class="tr-muted" style="margin-bottom:8px"></div><div id="trHistory" class="card"></div><div id="trDetails" class="card" hidden></div></section>
   <section class="tr-section" id="trMemberSection"><div class="tr-head"><h3>メンバー別 強化実績</h3><select id="trPeriod" aria-label="集計期間" onchange="trPeriod=this.value;renderTrophy()"><option value="day">選択日</option><option value="week">選択週</option><option value="month">選択月</option></select></div><div id="trMemberStats" class="tablewrap"></div><p class="tr-muted"><span class="tr-type-badge tr-type-0">栄光</span> <span class="tr-type-badge tr-type-1">平和</span> <span class="tr-type-badge tr-type-2">功績</span>　「？」は強化先の候補（未確定）。確定点のみ集計します。未確認は未強化と断定しません。</p></section>
   <button class="ghost" onclick="exportBackup()">バックアップ保存</button>
 </section>
@@ -420,6 +437,8 @@ function trReplay(state=trophyData){
   row.warnings=autoIssue?[autoIssue]:[];
   if(row.audit.status==='bad')row.warnings.push(...row.audit.messages);
   let assigned=0,unassigned=0;
+  // A check with no change is not a contribution and must not consume daily actions.
+  if(row.total===0)return;
   row.alloc.forEach(m=>{const u=stats(m.id);if(m.known==null){u.actions++;unassigned++}else{u.points+=m.known;u.actions+=minActions(m.known);assigned+=m.known}
    if(u.points>15||u.actions>3)row.warnings.push(m.name+'：1日3回・15点の上限を確認');
    usage.set(r.day+'|'+m.id,u);
@@ -470,7 +489,7 @@ function trSelectCheckHour(v){trDetailHour=v===''?null:Number(v);renderTrophy()}
 function trRenderCheckRow(x,n){
  const warnings=[...x.changes.map(c=>c.issue).filter(Boolean),...x.warnings.filter(w=>!x.audit.messages.includes(w))];
  const invalid=x.alloc.filter(m=>trTargets(x,m).invalid).map(m=>trMemberName(m)+'：指定した強化先と変動記録が一致しません');
- return `<article class="tr-history-item tr-check-item"><div class="tr-split"><b>${x.r.hour}時台 チェック${n}回目</b><div class="tr-row"><button class="ghost" onclick="trEditRecord('${esc(x.r.id)}')">編集</button><button class="ghost danger" onclick="trDeleteRecord('${esc(x.r.id)}')">削除</button></div></div><div class="tr-check-values">${x.changes.map((c,i)=>`<div class="tr-check-value tr-type-${i}${x.audit.types[i].status==='bad'?' tr-audit-card-bad':''}"><b>${TR_TYPES[i].name} ${trDeltaText(c)}</b><span class="tr-muted">${c.lv!==x.before[i].lv?'Lv.'+x.before[i].lv+'→'+c.lv+' ／ ':''}${trFmt(x.before[i].rest)} → ${trFmt(c.rest)}</span>${x.audit.types[i].status==='bad'?'<span class="tr-audit-inline">'+esc(x.audit.types[i].short)+'</span>':x.audit.jointOnly&&c.delta>0?'<span class="tr-audit-joint">合計要確認</span>':''}</div>`).join('')}</div><div class="tr-muted" style="margin-bottom:4px">強化確認済みメンバー</div><div class="tr-check-members">${x.alloc.length?x.alloc.map(m=>`<span class="tr-chip">${esc(trMemberName(m))}：${m.known==null?'点数未確定':m.known+'点'+(m.auto?'（自動）':'')} <span class="tr-badge-group">${trTargetBadges(trTargets(x,m))}</span></span>`).join(''):'<span class="tr-muted">強化者未確認</span>'}</div>${trAuditMarkup(x.audit,true)}${[...warnings,...invalid].map(w=>`<div class="tr-warn tr-muted">${esc(w)}</div>`).join('')}</article>`;
+ return `<article class="tr-history-item tr-check-item"><div class="tr-split"><b>${x.r.hour}時台 チェック${n}回目</b><div class="tr-row"><button class="ghost" onclick="trEditRecord('${esc(x.r.id)}')">編集</button><button class="ghost danger" onclick="trDeleteRecord('${esc(x.r.id)}')">削除</button></div></div><div class="tr-check-values">${x.changes.map((c,i)=>`<div class="tr-check-value tr-type-${i}${x.audit.types[i].status==='bad'?' tr-audit-card-bad':''}"><b>${TR_TYPES[i].name} ${trDeltaText(c)}</b><span class="tr-muted">${c.lv!==x.before[i].lv?'Lv.'+x.before[i].lv+'→'+c.lv+' ／ ':''}${trFmt(x.before[i].rest)} → ${trFmt(c.rest)}</span>${x.audit.types[i].status==='bad'?'<span class="tr-audit-inline">'+esc(x.audit.types[i].short)+'</span>':x.audit.jointOnly&&c.delta>0?'<span class="tr-audit-joint">合計要確認</span>':''}</div>`).join('')}</div><div class="tr-muted" style="margin-bottom:4px">${x.total===0?'強化未確認（変動なし）':'強化確認済みメンバー'}</div><div class="tr-check-members">${x.total===0?'<span class="tr-muted">─</span>':x.alloc.length?x.alloc.map(m=>`<span class="tr-chip">${esc(trMemberName(m))}：${m.known==null?'点数未確定':m.known+'点'+(m.auto?'（自動）':'')} <span class="tr-badge-group">${trTargetBadges(trTargets(x,m))}</span></span>`).join(''):'<span class="tr-muted">強化者未確認</span>'}</div>${trAuditMarkup(x.audit,true)}${[...warnings,...invalid].map(w=>`<div class="tr-warn tr-muted">${esc(w)}</div>`).join('')}</article>`;
 }
 function trRenderLogs(rows){
  const groups=trGroupHours(rows),known=rows.reduce((s,x)=>s+x.known,0),pending=rows.filter(x=>x.total==null).length;
@@ -489,9 +508,84 @@ function trRenderLogs(rows){
   details.innerHTML=`<div class="tr-split tr-detail-filter"><label>時間帯 <select aria-label="詳細の時間帯" onchange="trSelectCheckHour(this.value)"><option value="" ${trDetailHour==null?'selected':''}>全時間帯</option>${groups.map(g=>`<option value="${g.hour}" ${trDetailHour===g.hour?'selected':''}>${g.hour}時台（${g.checks.length}回）</option>`).join('')}</select></label><button class="ghost" onclick="trShowLog('hours')">時間帯一覧に戻る</button></div>`+(shown.length?shown.map(g=>g.checks.map((x,i)=>trRenderCheckRow(x,i+1)).join('')).join(''):'<p class="tr-muted">この日の記録はありません。</p>');
  }
 }
+// Daily reconciliation uses the same 05:00 game-day key and actual gift confirmations.
+function trDailySums(count,alreadyKnown=[]){
+ let sums=new Set([0]);
+ const actions=n=>Math.floor(n/5)+n%5;
+ for(let i=0;i<count;i++){
+  const recorded=alreadyKnown[i]||0;
+  const options=TR_POINTS.filter(n=>n>=recorded&&actions(recorded)+actions(n-recorded)<=3);
+  const next=new Set();
+  for(const a of sums)for(const n of options)next.add(a+n);
+  sums=next;
+ }
+ return sums;
+}
+function trDailyReconcile(rows,day,roster=data){
+ const regularIds=new Set(),gift=new Map(),main=new Map(),confirmed=new Map(),individualPoints=new Map();
+ // Match the rest of the app: joining day is not eligible for gift checks.
+ const date=gameDateObj(day);
+ for(const member of roster){
+  const m=trCanonicalMember({id:member.trophyMemberId,name:member.name});
+  regularIds.add(m.id);
+  if(giftEligibleOn(member,date)&&recForDay(member,day)?.gift)gift.set(m.id,m.name);
+ }
+ const selectedDay=rows.filter(x=>x.r.day===day);
+ let known=0,pending=0;
+ for(const row of selectedDay){
+  known+=row.known;
+  if(row.total==null)pending++;
+  // A zero-change observation is not evidence of any member's enhancement.
+  if(row.total===0||!trChangedTypes(row).length)continue;
+  for(const entry of row.alloc){
+   const m=trCanonicalMember(entry);
+   confirmed.set(m.id,trMemberName(m));
+   if(entry.known!=null)individualPoints.set(m.id,(individualPoints.get(m.id)||0)+entry.known);
+   if(!regularIds.has(m.id)&&TR_MAIN_MEMBERS.some(x=>x.id===m.id))main.set(m.id,trMemberName(m));
+  }
+ }
+ const noGift=[...confirmed].filter(([id])=>!gift.has(id)&&!main.has(id)).map(([,name])=>name);
+ const unseen=[...gift].filter(([id])=>!confirmed.has(id)).map(([,name])=>name);
+ const count=gift.size+main.size,min=count,max=count*15;
+ const sums=trDailySums(count);
+ let status='none',label='記録なし',message='差し入れ・強化の記録がまだありません。';
+ if(known>max){
+  status='bad';label='強化点が上限超過';
+  message=(pending?'確定分だけで':'')+'照合人数の上限 '+trFmt(max)+'点を '+trFmt(known-max)+'点超過しています。';
+ }else if(pending){
+  status='pending';label='照合保留';message='レベルアップ等で強化点が未確定の記録が'+pending+'件あります。確定後に再照合します。';
+ }else if(count||selectedDay.length){
+  if(known<min){status='bad';label='強化点が不足';message='全員が1点以上強化した場合の最低 '+trFmt(min)+'点まで '+trFmt(min-known)+'点不足しています。'}
+  else if(!sums.has(known)){
+   status='bad';label='組合せ不一致';
+   const values=[...sums].sort((a,b)=>a-b),lo=values.filter(n=>n<known).at(-1),hi=values.find(n=>n>known);
+   message='1点・5点の強化（1人1〜3回）の組み合わせでは成立しません。近い可能値：'+[lo,hi].filter(n=>n!=null).map(trFmt).join('／')+'点。';
+  }else if(noGift.length){status='pending';label='差し入れ要確認';message='点数と人数の組み合わせは成立しますが、差し入れ未確認の強化者がいます。'}
+  else if(!trDailySums(count,[...gift.keys(),...main.keys()].map(id=>individualPoints.get(id)||0)).has(known)){
+   status='bad';label='個別確定点と不一致';message='個別に確定した強化点も考慮すると、照合対象全員が1点以上強化した合計として成立しません。';
+  }
+  else if(!count&&!known){status='none';label='変動なし';message='差し入れ確認済み0人・強化0点です。'}
+  else{status='ok';label='整合可能';message='1点・5点の組み合わせで、この人数の強化点として成立します。'}
+ }
+ return {status,label,message,giftCount:gift.size,mainCount:main.size,count,min,max,known,pending,confirmedGift:gift.size-unseen.length,unseen,noGift,mainNames:[...main.values()]};
+}
+function trRenderDailyReconcile(rows){
+ const a=trDailyReconcile(rows,trViewDay);
+ const badge=document.getElementById('trDailyBadge'),box=document.getElementById('trDailyReconcile');
+ badge.className='tr-daily-badge tr-daily-'+a.status;
+ badge.textContent=(a.status==='ok'?'✓ ':a.status==='bad'?'⚠ ':'')+a.label;
+ box.className='tr-daily tr-daily-'+a.status;
+ const detailList=[
+  a.mainNames.length?'差し入れ管理対象外の主要メンバー（強化確認記録あり）：'+a.mainNames.join('、'):'',
+  a.unseen.length?'差し入れ済み・個別強化未確認：'+a.unseen.join('、'):'',
+  a.noGift.length?'強化記録あり・差し入れ未確認：'+a.noGift.join('、'):'',
+  '点数が一致しても全員の個別強化が確認できたとは限りません。未確認は未強化と断定しません。'
+ ].filter(Boolean);
+ box.innerHTML=`<div class="tr-daily-grid"><div><span class="tr-muted">差し入れ済み</span><b>${a.giftCount}<small>人</small></b></div><div><span class="tr-muted">強化合計（3種）</span><b>${trFmt(a.known)}<small>点</small>${a.pending?'<small>＋?</small>':''}</b></div><div><span class="tr-muted">人数からの目安</span><b>${trFmt(a.min)}〜${trFmt(a.max)}<small>点</small></b></div></div><div>照合対象 ${a.count}人${a.mainCount?'（差し入れ '+a.giftCount+'人＋主要 '+a.mainCount+'人）':''} ・ 個別強化確認 ${a.confirmedGift}/${a.giftCount}人${a.noGift.length?' ・ 差し入れ未確認の強化者 '+a.noGift.length+'人':''}</div><div class="tr-daily-explanation">${esc(a.message)}</div><details><summary>照合の詳細・未確認メンバー</summary>${detailList.map(s=>'<div>'+esc(s)+'</div>').join('')}</details>`;
+}
 function trRenderStats(rows){
  const stats=new Map(trRoster().map(m=>[m.id,{name:m.name,days:new Set(),points:0,unknown:0,active:true,confirmed:new Set(),possible:new Set(),unknownTarget:false}]));
- rows.filter(x=>trPeriodMatch(x.r.day)).forEach(x=>x.alloc.forEach(m=>{
+ rows.filter(x=>trPeriodMatch(x.r.day)&&x.total!==0).forEach(x=>x.alloc.forEach(m=>{
   let s=stats.get(m.id);if(!s){s={name:trMemberName(m),days:new Set(),points:0,unknown:0,active:false,confirmed:new Set(),possible:new Set(),unknownTarget:false};stats.set(m.id,s)}
   s.days.add(x.r.day);if(m.known==null)s.unknown++;else s.points+=m.known;
   const t=trTargets(x,m);t.confirmed.forEach(i=>s.confirmed.add(i));t.possible.forEach(i=>s.possible.add(i));if(!t.confirmed.length&&!t.possible.length)s.unknownTarget=true;
@@ -510,6 +604,7 @@ function renderTrophy(){
  document.getElementById('trCurrent').innerHTML=p.current.map((b,i)=>`<div class="tr-card" style="--tr-color:${TR_TYPES[i].color}"><div class="tr-title">${TR_TYPES[i].name}のトロフィー</div><div class="tr-lvl">Lv.${b.lv}/30</div><div class="tr-muted">次のレベルまで</div><div class="tr-rem">${b.lv===30?'MAX':trFmt(b.rest)}</div></div>`).join('');
  const rows=p.rows.filter(x=>x.r.day===trViewDay);
  trRenderLogs(rows);
+ trRenderDailyReconcile(rows);
  trRenderStats(p.rows);
  updateStickyHeaderHeight();
 }
@@ -518,7 +613,7 @@ function trOpenRecord(id){
  trDraft=existing?JSON.parse(JSON.stringify(existing)):{id:trId(),day:trViewDay||dkey(),hour:new Date().getHours(),seq:Date.now(),values:TR_TYPES.map(()=>({rest:null,points:null,mode:'auto'})),members:[],complete:false};
  trDraft.members=trCanonicalMembers(trDraft.members);
  const box=document.getElementById('trEditor');document.getElementById('trSettings').hidden=true;box.hidden=false;
- box.innerHTML=`<div class="tr-split"><h3>${existing?'記録編集':'強化記録を追加'}</h3><button class="ghost" onclick="trCloseRecord()">閉じる</button></div><div class="tr-fields"><label>ゲーム内日付<input type="date" id="trDate" value="${trDraft.day}" onchange="trPreview()"></label><label>時間帯<select id="trHour" onchange="trPreview()">${Array.from({length:24},(_,i)=>(i+5)%24).map(h=>`<option value="${h}" ${h===trDraft.hour?'selected':''}>${h}時台</option>`).join('')}</select></label></div><p class="tr-muted">変動した残り必要値だけ入力してください。空欄は変動なし。点数だけ分かる場合は、判明点を入力すると残り値を自動計算します。</p><div class="tr-editgrid">${TR_TYPES.map((t,i)=>`<div class="tr-card" id="trEditCard${i}" style="--tr-color:${t.color}"><div class="tr-title">${t.name}のトロフィー</div><div class="tr-muted" id="trPrior${i}"></div><label class="tr-input-label">次のレベルまで（残り値）<input id="trRest${i}" type="number" min="0" step="1" inputmode="numeric" placeholder="変動なし" value="${trDraft.values[i].rest??''}" oninput="trPreview()"></label><label class="tr-input-label">判明した強化点（任意）<input id="trPoint${i}" type="number" min="0" step="1" inputmode="numeric" placeholder="不明" value="${trDraft.values[i].points??''}" oninput="trPreview()"></label><label class="tr-input-label">レベルアップ<select id="trMode${i}" onchange="trPreview()"><option value="auto">自動判定</option><option value="up">あり</option><option value="same">なし</option></select></label><div id="trResult${i}" class="tr-muted"></div><div id="trAuditType${i}" class="tr-audit-type" hidden></div></div>`).join('')}</div><div id="trPreviewTotal" class="tr-info" style="margin-top:8px"></div><h3 style="margin-top:14px">強化したメンバー（複数選択）</h3><div id="trMemberGrid" class="tr-membergrid"></div><div id="trSelected"></div><label class="tr-muted" style="display:flex;align-items:center;gap:5px;margin-top:10px"><input type="checkbox" id="trComplete" ${trDraft.complete?'checked':''} onchange="trPreview()">この時間帯の強化者は全員特定済み（任意）</label><div id="trAssignmentAudit" aria-live="polite"></div><p class="tr-muted">1人選択なら確定合計点を自動割り当て。複数人の場合は合計が人数×15点のとき各15点を自動確定します。それ以外は手入力または点数未確定で保存できます。</p><div class="actions"><button class="ghost" onclick="trCloseRecord()">取消</button><button class="primary" onclick="trSaveRecord()">保存</button></div>`;
+ box.innerHTML=`<div class="tr-split"><h3>${existing?'記録編集':'強化記録を追加'}</h3><button class="ghost" onclick="trCloseRecord()">閉じる</button></div><div class="tr-fields"><label>ゲーム内日付<input type="date" id="trDate" value="${trDraft.day}" onchange="trPreview()"></label><label>時間帯<select id="trHour" onchange="trPreview()">${Array.from({length:24},(_,i)=>(i+5)%24).map(h=>`<option value="${h}" ${h===trDraft.hour?'selected':''}>${h}時台</option>`).join('')}</select></label></div><p class="tr-muted">変動した残り必要値だけ入力してください。空欄は変動なし。差し入れ済みでも強化を確認できない場合は、強化値と強化メンバーを空欄のまま保存できます。点数だけ分かる場合は、判明点を入力すると残り値を自動計算します。</p><div class="tr-editgrid">${TR_TYPES.map((t,i)=>`<div class="tr-card" id="trEditCard${i}" style="--tr-color:${t.color}"><div class="tr-title">${t.name}のトロフィー</div><div class="tr-muted" id="trPrior${i}"></div><label class="tr-input-label">次のレベルまで（残り値）<input id="trRest${i}" type="number" min="0" step="1" inputmode="numeric" placeholder="変動なし" value="${trDraft.values[i].rest??''}" oninput="trPreview()"></label><label class="tr-input-label">判明した強化点（任意）<input id="trPoint${i}" type="number" min="0" step="1" inputmode="numeric" placeholder="不明" value="${trDraft.values[i].points??''}" oninput="trPreview()"></label><label class="tr-input-label">レベルアップ<select id="trMode${i}" onchange="trPreview()"><option value="auto">自動判定</option><option value="up">あり</option><option value="same">なし</option></select></label><div id="trResult${i}" class="tr-muted"></div><div id="trAuditType${i}" class="tr-audit-type" hidden></div></div>`).join('')}</div><div id="trPreviewTotal" class="tr-info" style="margin-top:8px"></div><h3 style="margin-top:14px">強化したメンバー（複数選択）</h3><div id="trMemberGrid" class="tr-membergrid"></div><div id="trSelected"></div><label class="tr-muted" style="display:flex;align-items:center;gap:5px;margin-top:10px"><input type="checkbox" id="trComplete" ${trDraft.complete?'checked':''} onchange="trPreview()">この時間帯の強化者は全員特定済み（任意）</label><div id="trAssignmentAudit" aria-live="polite"></div><p class="tr-muted">1人選択なら確定合計点を自動割り当て。複数人の場合は合計が人数×15点のとき各15点を自動確定します。それ以外は手入力または点数未確定で保存できます。</p><div class="actions"><button class="ghost" onclick="trCloseRecord()">取消</button><button class="primary" onclick="trSaveRecord()">保存</button></div>`;
  trDraft.values.forEach((v,i)=>document.getElementById('trMode'+i).value=v.mode);trRenderMemberGrid();trPreview();box.scrollIntoView({block:'start',behavior:'smooth'});
 }
 function trEditRecord(id){trOpenRecord(id)}
