@@ -62,6 +62,19 @@
 .tr-target-edit select{max-width:100%}
 #trHistory[hidden],#trDetails[hidden],#trMemberSection[hidden]{display:none!important}
 @media(max-width:560px){.tr-hour-table th,.tr-hour-table td{padding:7px 2px;font-size:11px}.tr-hour-delta{font-size:12px}.tr-hour-table th:last-child{width:16%}.tr-hour-table .tr-hour-rest{font-size:9px}.tr-member-table th,.tr-member-table td{padding:7px 3px;font-size:11px}.tr-member-table th{white-space:normal}.tr-type-badge{font-size:10px;padding:3px 4px}.tr-detail-filter{flex-wrap:wrap}.tr-check-value{padding:5px;font-size:12px}}
+/* v37: explicit point reconciliation */
+.tr-audit-box{margin:8px 0 2px;padding:9px 10px;border:1px solid #cbd5e1;border-radius:9px;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+.tr-audit-box b{display:block;margin-bottom:3px}
+.tr-audit-box>div+div{margin-top:4px}
+.tr-audit-bad{background:#fff1f2;color:#9f1239;border-color:#fda4af}
+.tr-audit-ok{background:#f0fdf4;color:#166534;border-color:#bbf7d0}
+.tr-audit-pending{background:#f8fafc;color:#475569;border-color:#cbd5e1}
+.tr-audit-type{margin-top:6px;padding:6px;border-radius:6px;background:#f1f5f9;color:#475569;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.tr-audit-type[hidden]{display:none}.tr-audit-type-bad{background:#ffe4e6;color:#9f1239;font-weight:700}
+.tr-audit-card-bad{outline:2px solid #e11d48;outline-offset:-2px}
+.tr-audit-hour-bad{background:#fff1f2}
+.tr-audit-inline,.tr-audit-joint{display:block;font-weight:750;font-size:10px;margin-top:3px;line-height:1.3;overflow-wrap:anywhere}
+.tr-audit-inline{color:#be123c}.tr-audit-joint{color:#92400e}
 </style></head><body><header><div class="head"><div><h1>事務所メンバー管理</h1><div class="date" id="today"></div></div><button class="primary" onclick="openAdd()">＋ メンバー</button></div><div class="tabs"><button class="tab active" id="tabToday" onclick="showTab('todayPanel')">今日①</button><button class="tab" id="tabToday2" onclick="showTab('todayPanel2')">今日②</button><button class="tab" id="tabWeek" onclick="showTab('weekPanel')">週間一覧</button><button class="tab" id="tabHistory" onclick="showTab('historyPanel')">履歴</button><button class="tab" id="tabTrophy" onclick="showTab('trophyPanel')">トロフィー強化</button></div></header><main class="wrap"><section class="panel active" id="todayPanel"><div class="today-sticky"><section class="summary"><div class="sum"><b id="members">0</b><span>在籍</span></div><div class="sum"><b id="battle">0/0</b><span>対抗戦確認</span></div><div class="sum"><b id="gift">0/0</b><span>差し入れ確認</span></div><div class="sum last-score"><span>最終スコア入力</span><div class="last-score-content">未入力</div></div></section><div class="toolbar"><button class="ghost" onclick="resetToday()">今日のチェックをリセット</button><button class="ghost" onclick="openReorder()">メンバー並べ替え</button><button class="ghost" onclick="openBulk()">まとめて登録</button><button class="ghost" onclick="exportBackup()">バックアップ保存</button><button class="ghost" onclick="document.getElementById('backupFile').click()">バックアップ復元</button><input class="fileinput" id="backupFile" type="file" accept="application/json,.json"></div></div><section class="cards" id="cards"></section></section><section class="panel" id="todayPanel2"><div class="today-sticky"><section class="summary"><div class="sum"><b id="members2">0</b><span>在籍</span></div><div class="sum"><b id="battle2">0/0</b><span>対抗戦確認</span></div><div class="sum"><b id="gift2">0/0</b><span>差し入れ確認</span></div><div class="sum last-score"><span>最終スコア入力</span><div class="last-score-content">未入力</div></div></section><div class="toolbar"><button class="ghost" onclick="resetToday()">今日のチェックをリセット</button><button class="ghost" onclick="openReorder()">メンバー並べ替え</button><button class="ghost" onclick="openBulk()">まとめて登録</button><button class="ghost" onclick="exportBackup()">バックアップ保存</button><button class="ghost" onclick="document.getElementById('backupFile').click()">バックアップ復元</button></div></div><section class="cards" id="cards2"></section></section><section class="panel" id="weekPanel"><div class="weeknav"><button class="ghost" onclick="moveWeek(-1)">‹ 前週</button><div class="weektitle" id="weekTitle"></div><button class="ghost" onclick="moveWeek(1)">翌週 ›</button></div><div class="weekmodes"><button class="ghost" data-week-mode="all" onclick="setWeekMode('all')">総合</button><button class="ghost" data-week-mode="battle" onclick="setWeekMode('battle')">対抗戦</button><button class="ghost" data-week-mode="gift" onclick="setWeekMode('gift')">差し入れ</button></div><div class="historylegend" id="weekLegend"></div><div class="tablewrap" id="weekTable"></div></section><section class="panel" id="historyPanel"><div class="historycontrols"><button class="ghost" onclick="moveHistoryWeek(-1)">‹ 前週</button><button class="ghost" onclick="historyWeekOffset=0;renderHistory()">今週</button><button class="ghost" onclick="moveHistoryWeek(1)">翌週 ›</button><b id="historyTitle"></b><button class="ghost" onclick="exportHistoryCSV(false)">この週をCSV</button><button class="ghost" onclick="exportHistoryCSV(true)">全履歴をCSV</button></div><div class="historylegend"><span><i class="dot hgood"></i>完了</span><span><i class="dot hwarn"></i>一部</span><span><i class="dot hbad"></i>未完了</span><span><i class="dot hna"></i>対象外</span><span>セルをタップすると詳細</span></div><div class="historysummary"><div class="sum"><b id="histComplete">0</b><span>完了セル</span></div><div class="sum"><b id="histPartial">0</b><span>一部セル</span></div><div class="sum"><b id="histMissing">0</b><span>未完了セル</span></div></div><div class="tablewrap" id="historyTable"></div><div class="csvnote" style="margin-top:8px">CSVはExcel・Googleスプレッドシート等で開けます。バックアップJSONとは別に、閲覧・集計用として出力します。</div></section><section class="panel" id="trophyPanel">
   <div id="trSticky" class="tr-sticky">
   <div class="tr-head"><h2>トロフィー強化</h2><div class="tr-row"><button class="ghost" onclick="trShowSettings('base')">初期値設定</button><button class="ghost" onclick="trShowSettings('db')">必要値DB</button></div></div>
@@ -257,6 +270,123 @@ function trTransition(prev,v,i,db,inferred){
  if(v.mode==='up'&&lv===prev.lv)issue='点数がレベルアップに不足しています';
  return {lv,rest,delta:points,kind:'exact',estimated,issue};
 }
+// Reconcile the observed deltas with selected members without guessing attribution.
+// Each contribution is a sum of at most the remaining 1- or 5-point actions.
+function trContributionOptions(row,m,prior){
+ const target=trTargets(row,m),required=target.confirmed,allowed=required.length?required:target.possible;
+ const maxActions=Math.max(0,3-prior.actions),maxPoints=Math.max(0,15-prior.points);
+ let options=[],layer=[[0,0,0]],seen=new Set();
+ for(let k=1;k<=maxActions;k++){
+  const next=[];
+  for(const a of layer)for(const i of allowed)for(const v of [1,5]){
+   const b=[...a];b[i]+=v;const sum=b[0]+b[1]+b[2],key=b.join(',');
+   if(sum>maxPoints||seen.has(key))continue;seen.add(key);next.push(b);
+   if((m.known==null||sum===m.known)&&required.every(j=>b[j]>0))options.push(b);
+  }
+  layer=next;
+ }
+ return {m,allowed,required,options,maxActions,maxPoints,previousPoints:prior.points};
+}
+function trReachableSums(entries,index=null){
+ let sums=new Set([0]);
+ for(const e of entries){
+  const values=[...new Set(e.options.map(a=>index==null?a[0]+a[1]+a[2]:a[index]))];
+  if(!values.length)return [];
+  const next=new Set();
+  for(const a of sums)for(const v of values)next.add(a+v);
+  sums=next;
+ }
+ return [...sums].sort((a,b)=>a-b);
+}
+function trMinPeople(n){
+ if(n<=0)return 0;
+ const base=Math.ceil(n/15),deficits=TR_POINTS.map(v=>15-v).filter(v=>v>0);
+ // The minimum number of positive contributions to reach an exact total.
+ for(let k=base;k<=base+3;k++){
+  const d=k*15-n,dp=Array(d+1).fill(Infinity);dp[0]=0;
+  for(let i=1;i<=d;i++)for(const v of deficits)if(v<=i)dp[i]=Math.min(dp[i],dp[i-v]+1);
+  if(dp[d]<=k)return k;
+ }
+ return base;
+}
+function trCompareReachable(n,sums){
+ if(!sums.length)return {bad:true,short:'割り当て不可',detail:'選択したメンバーの確定点・強化先・残り回数に矛盾があります。'};
+ const min=sums[0],max=sums[sums.length-1];
+ if(n>max)return {bad:true,short:(n-max)+'点不足',detail:'選択分で最大'+trFmt(max)+'点。実測'+trFmt(n)+'点に対して'+trFmt(n-max)+'点不足しています。'};
+ if(n<min)return {bad:true,short:(min-n)+'点超過',detail:'選択分は最低'+trFmt(min)+'点。実測'+trFmt(n)+'点を'+trFmt(min-n)+'点超えています。'};
+ if(!sums.includes(n)){
+  const lower=sums.filter(v=>v<n).at(-1),upper=sums.find(v=>v>n);
+  return {bad:true,short:'組合せ不一致',detail:'実測'+trFmt(n)+'点は1点・5点×残り回数の組み合わせでは成立しません（近い可能値：'+[lower,upper].filter(v=>v!=null).map(trFmt).join('／')+'点）。'};
+ }
+ return {bad:false,short:'整合可能',detail:'選択したメンバーで成立する点数です。'};
+}
+function trJointMatch(entries,target){
+ // Only test the exact joint allocation when the independent checks succeeded.
+ // A bounded search avoids slowing down the editor for large member groups.
+ const y=target[1]+1,z=target[2]+1,goal=target[0]*y*z+target[1]*z+target[2];
+ let states=new Set([0]),work=0;
+ const ordered=[...entries].sort((a,b)=>a.options.length-b.options.length);
+ for(const e of ordered){
+  const next=new Set();
+  for(const code of states){
+   const a=Math.floor(code/(y*z)),b=Math.floor(code/z)%y,c=code%z;
+   for(const o of e.options){
+    if(++work>300000)return null;
+    if(a+o[0]>target[0]||b+o[1]>target[1]||c+o[2]>target[2])continue;
+    next.add(code+o[0]*y*z+o[1]*z+o[2]);
+    if(next.size>25000)return null;
+   }
+  }
+  if(!next.size)return false;states=next;
+ }
+ return states.has(goal);
+}
+function trAuditAllocation(row,prior){
+ const count=row.alloc.length,entries=row.alloc.map((m,i)=>trContributionOptions(row,m,prior[i])),messages=[];
+ const types=row.changes.map((c,i)=>{
+  const label=TR_TYPES[i].name,groups=entries.filter(e=>e.allowed.includes(i)),n=c.delta;
+  const invalid=row.alloc.filter(m=>Array.isArray(m.targets)&&m.targets.includes(i)&&trTargets(row,m).invalid);
+  if(invalid.length)return {status:'bad',short:'強化先不一致',text:label+'：'+invalid.map(trMemberName).join('・')+'の指定と変動記録が一致しません。'};
+  if(n==null||c.kind!=='exact')return {status:'pending',short:'点数未確定',text:label+'：必要強化値が未確定・推定のため点数照合は保留です。'};
+  if(n===0)return {status:'none',short:'─',text:''};
+  const minimum=trMinPeople(n),need='最低'+minimum+'人必要';
+  if(!count)return {status:'unselected',short:'強化者未選択',text:label+'：実測'+trFmt(n)+'点（'+need+'）。'};
+  const sums=trReachableSums(groups,i),check=trCompareReachable(n,sums);
+  const blocked=groups.filter(e=>!e.options.length);if(blocked.length)check.detail+=' '+blocked.map(e=>trMemberName(e.m)+'（残り最大'+e.maxActions+'回・'+e.maxPoints+'点、既確定'+e.previousPoints+'点）').join('／');
+  const num=groups.length,who=(trChangedTypes(row).length===1?'選択':'対象候補')+num+'人';
+  return {status:check.bad?'bad':'ok',short:check.short,text:label+'：'+who+'・実測'+trFmt(n)+'点（'+need+'）。'+check.detail};
+ });
+ types.filter(t=>t.status==='bad').forEach(t=>messages.push(t.text));
+ let summary='',status='none',jointOnly=false;
+ if(!count){
+  if(row.known>0){status='unselected';summary='強化者未選択：判明済み'+trFmt(row.known)+'点の記録があります。'}
+  else if(row.total==null){status='pending';summary='強化値が未確定のため照合保留です。'}
+ }else if(row.total==null){
+  status=messages.length?'bad':'pending';summary='選択'+count+'人・実測合計は未確定。'+(messages.length?'確定している強化先に不一致があります。':'必要値の確定後に合計を照合します。');
+ }else if(row.total===0){
+  status='bad';summary='実測0点に対して'+count+'人が選択されています。変動値または選択を確認してください。';messages.push(summary);
+ }else{
+  const sums=trReachableSums(entries),check=trCompareReachable(row.total,sums);
+  const base='選択'+count+'人・実測合計'+trFmt(row.total)+'点';
+  if(check.bad){status='bad';summary=base+'：'+check.detail;messages.push(summary)}
+  else if(messages.length){status='bad';summary=base+'：合計は成立しますが、強化先ごとの割り当てに不一致があります。'}
+  else{
+   const joint=trChangedTypes(row).length>1?trJointMatch(entries,row.changes.map(c=>c.delta)):true;
+   if(joint===false){status='bad';summary=base+'：合計点は成立しても、3種類の強化先への配分が成立しません。';messages.push(summary)}
+   else if(joint===null){status='pending';summary=base+'：合計と各強化値は成立可能。複数種類の同時配分は未確定です。'}
+   else{status='ok';summary=base+'：人数・点数は整合可能です。'}
+  }
+ }
+ if(status==='bad'&&!types.some(t=>t.status==='bad')&&trChangedTypes(row).length>1)jointOnly=true;
+ return {status,types,summary,messages,jointOnly,complete:!!row.r.complete};
+}
+function trAuditMarkup(a,detail=false){
+ if(!a||!a.summary)return '';
+ const mode=a.status==='bad'?'bad':a.status==='ok'?'ok':'pending';
+ const extra=detail?a.types.filter(t=>t.status==='bad').map(t=>'<div>'+esc(t.text)+'</div>').join(''):'';
+ return `<div class="tr-audit-box tr-audit-${mode}"><b>${a.status==='bad'?'⚠ 人数・点数 要確認':a.status==='ok'?'✓ 人数・点数 整合可能':a.status==='unselected'?'強化者未確認':'点数照合保留'}</b><div>${esc(a.summary)}</div>${extra}${a.status==='bad'?'<div class="tr-muted">'+(a.complete?'全員特定済みの記録です。':'未確認の強化者がいる可能性もあります。')+'選択人数・強化先・入力値を確認してください。</div>':''}</div>`;
+}
+
 function trReplay(state=trophyData){
  const sorted=[...state.records].sort(trOrder);
  const pass=db=>{let current=state.base.map(x=>({...x})),inferred=[{},{},{}],rows=[];
@@ -286,13 +416,15 @@ function trReplay(state=trophyData){
     pending.forEach(m=>{m.known=15;m.auto=true});
    }else if(pending.length)autoIssue='各15点の自動確定ができません（既存の強化点数または選択内容を確認）';
   }
+  row.audit=trAuditAllocation(row,row.alloc.map(m=>({...stats(m.id)})));
   row.warnings=autoIssue?[autoIssue]:[];
+  if(row.audit.status==='bad')row.warnings.push(...row.audit.messages);
   let assigned=0,unassigned=0;
   row.alloc.forEach(m=>{const u=stats(m.id);if(m.known==null){u.actions++;unassigned++}else{u.points+=m.known;u.actions+=minActions(m.known);assigned+=m.known}
    if(u.points>15||u.actions>3)row.warnings.push(m.name+'：1日3回・15点の上限を確認');
    usage.set(r.day+'|'+m.id,u);
   });
-  if(row.total!=null&&(assigned+unassigned>row.total||(r.complete&&row.alloc.length&&assigned+15*unassigned<row.total)||(r.complete&&!unassigned&&assigned!==row.total)))row.warnings.push('強化点数と選択メンバーの割り当てを確認');
+  // Detailed reconciliation above supersedes the original generic allocation warning.
  });
  return {...p,db};
 }
@@ -336,9 +468,9 @@ function trShowLog(mode,hour=null){
 }
 function trSelectCheckHour(v){trDetailHour=v===''?null:Number(v);renderTrophy()}
 function trRenderCheckRow(x,n){
- const warnings=[...x.changes.map(c=>c.issue).filter(Boolean),...x.warnings];
+ const warnings=[...x.changes.map(c=>c.issue).filter(Boolean),...x.warnings.filter(w=>!x.audit.messages.includes(w))];
  const invalid=x.alloc.filter(m=>trTargets(x,m).invalid).map(m=>trMemberName(m)+'：指定した強化先と変動記録が一致しません');
- return `<article class="tr-history-item tr-check-item"><div class="tr-split"><b>${x.r.hour}時台 チェック${n}回目</b><div class="tr-row"><button class="ghost" onclick="trEditRecord('${esc(x.r.id)}')">編集</button><button class="ghost danger" onclick="trDeleteRecord('${esc(x.r.id)}')">削除</button></div></div><div class="tr-check-values">${x.changes.map((c,i)=>`<div class="tr-check-value tr-type-${i}"><b>${TR_TYPES[i].name} ${trDeltaText(c)}</b><span class="tr-muted">${c.lv!==x.before[i].lv?'Lv.'+x.before[i].lv+'→'+c.lv+' ／ ':''}${trFmt(x.before[i].rest)} → ${trFmt(c.rest)}</span></div>`).join('')}</div><div class="tr-muted" style="margin-bottom:4px">強化確認済みメンバー</div><div class="tr-check-members">${x.alloc.length?x.alloc.map(m=>`<span class="tr-chip">${esc(trMemberName(m))}：${m.known==null?'点数未確定':m.known+'点'+(m.auto?'（自動）':'')} <span class="tr-badge-group">${trTargetBadges(trTargets(x,m))}</span></span>`).join(''):'<span class="tr-muted">強化者未確認</span>'}</div>${[...warnings,...invalid].map(w=>`<div class="tr-warn tr-muted">${esc(w)}</div>`).join('')}</article>`;
+ return `<article class="tr-history-item tr-check-item"><div class="tr-split"><b>${x.r.hour}時台 チェック${n}回目</b><div class="tr-row"><button class="ghost" onclick="trEditRecord('${esc(x.r.id)}')">編集</button><button class="ghost danger" onclick="trDeleteRecord('${esc(x.r.id)}')">削除</button></div></div><div class="tr-check-values">${x.changes.map((c,i)=>`<div class="tr-check-value tr-type-${i}${x.audit.types[i].status==='bad'?' tr-audit-card-bad':''}"><b>${TR_TYPES[i].name} ${trDeltaText(c)}</b><span class="tr-muted">${c.lv!==x.before[i].lv?'Lv.'+x.before[i].lv+'→'+c.lv+' ／ ':''}${trFmt(x.before[i].rest)} → ${trFmt(c.rest)}</span>${x.audit.types[i].status==='bad'?'<span class="tr-audit-inline">'+esc(x.audit.types[i].short)+'</span>':x.audit.jointOnly&&c.delta>0?'<span class="tr-audit-joint">合計要確認</span>':''}</div>`).join('')}</div><div class="tr-muted" style="margin-bottom:4px">強化確認済みメンバー</div><div class="tr-check-members">${x.alloc.length?x.alloc.map(m=>`<span class="tr-chip">${esc(trMemberName(m))}：${m.known==null?'点数未確定':m.known+'点'+(m.auto?'（自動）':'')} <span class="tr-badge-group">${trTargetBadges(trTargets(x,m))}</span></span>`).join(''):'<span class="tr-muted">強化者未確認</span>'}</div>${trAuditMarkup(x.audit,true)}${[...warnings,...invalid].map(w=>`<div class="tr-warn tr-muted">${esc(w)}</div>`).join('')}</article>`;
 }
 function trRenderLogs(rows){
  const groups=trGroupHours(rows),known=rows.reduce((s,x)=>s+x.known,0),pending=rows.filter(x=>x.total==null).length;
@@ -349,7 +481,7 @@ function trRenderLogs(rows){
  if(overview){
   hours.innerHTML=groups.length?`<div class="tr-hour-wrap"><table class="tr-table tr-hour-table"><thead><tr><th>時間帯</th>${TR_TYPES.map((t,i)=>`<th class="tr-head-type tr-type-${i}">${t.name}</th>`).join('')}<th></th></tr></thead><tbody>${groups.map(g=>{
    const warn=g.checks.some(x=>x.warnings.length||x.changes.some(c=>c.issue)||x.alloc.some(m=>trTargets(x,m).invalid));
-   return `<tr><td><b>${g.hour}時台</b><span class="tr-muted tr-hour-count">${g.checks.length}回${warn?' ・ 要確認':''}</span></td>${TR_TYPES.map((t,i)=>{const v=trHourSummary(g.checks,i);return `<td><b class="tr-hour-delta tr-type-text-${i}${v.uncertain?' tr-warn':''}">${v.text}</b><span class="tr-muted tr-hour-rest">${v.before.lv!==v.after.lv?'Lv.'+v.before.lv+'→'+v.after.lv+'<br>':''}${trFmt(v.before.rest)}→${trFmt(v.after.rest)}</span></td>`}).join('')}<td><button class="ghost tr-detail-button" onclick="trShowLog('checks',${g.hour})" aria-label="${g.hour}時台の${g.checks.length}回のチェック詳細">詳細 ›</button></td></tr>`;
+   return `<tr><td><b>${g.hour}時台</b><span class="tr-muted tr-hour-count">${g.checks.length}回${warn?' ・ 要確認':''}</span></td>${TR_TYPES.map((t,i)=>{const v=trHourSummary(g.checks,i),bad=g.checks.filter(x=>x.audit.types[i].status==='bad'),joint=g.checks.some(x=>x.audit.jointOnly&&x.changes[i].delta>0);return `<td class="${bad.length?'tr-audit-hour-bad':''}"><b class="tr-hour-delta tr-type-text-${i}${v.uncertain?' tr-warn':''}">${v.text}</b><span class="tr-muted tr-hour-rest">${v.before.lv!==v.after.lv?'Lv.'+v.before.lv+'→'+v.after.lv+'<br>':''}${trFmt(v.before.rest)}→${trFmt(v.after.rest)}</span>${bad.length?'<span class="tr-audit-inline">'+(bad.length===1?esc(bad[0].audit.types[i].short):bad.length+'件 要確認')+'</span>':joint?'<span class="tr-audit-joint">合計要確認</span>':''}</td>`}).join('')}<td><button class="ghost tr-detail-button" onclick="trShowLog('checks',${g.hour})" aria-label="${g.hour}時台の${g.checks.length}回のチェック詳細">詳細 ›</button></td></tr>`;
   }).join('')}</tbody></table></div>`:'<p class="tr-muted">この日の記録はありません。</p>';
  }else{
   if(trDetailHour!=null&&!groups.some(g=>g.hour===trDetailHour))trDetailHour=groups[0]?.hour??null;
@@ -386,7 +518,7 @@ function trOpenRecord(id){
  trDraft=existing?JSON.parse(JSON.stringify(existing)):{id:trId(),day:trViewDay||dkey(),hour:new Date().getHours(),seq:Date.now(),values:TR_TYPES.map(()=>({rest:null,points:null,mode:'auto'})),members:[],complete:false};
  trDraft.members=trCanonicalMembers(trDraft.members);
  const box=document.getElementById('trEditor');document.getElementById('trSettings').hidden=true;box.hidden=false;
- box.innerHTML=`<div class="tr-split"><h3>${existing?'記録編集':'強化記録を追加'}</h3><button class="ghost" onclick="trCloseRecord()">閉じる</button></div><div class="tr-fields"><label>ゲーム内日付<input type="date" id="trDate" value="${trDraft.day}" onchange="trPreview()"></label><label>時間帯<select id="trHour" onchange="trPreview()">${Array.from({length:24},(_,i)=>(i+5)%24).map(h=>`<option value="${h}" ${h===trDraft.hour?'selected':''}>${h}時台</option>`).join('')}</select></label></div><p class="tr-muted">変動した残り必要値だけ入力してください。空欄は変動なし。点数だけ分かる場合は、判明点を入力すると残り値を自動計算します。</p><div class="tr-editgrid">${TR_TYPES.map((t,i)=>`<div class="tr-card" style="--tr-color:${t.color}"><div class="tr-title">${t.name}のトロフィー</div><div class="tr-muted" id="trPrior${i}"></div><label class="tr-input-label">次のレベルまで（残り値）<input id="trRest${i}" type="number" min="0" step="1" inputmode="numeric" placeholder="変動なし" value="${trDraft.values[i].rest??''}" oninput="trPreview()"></label><label class="tr-input-label">判明した強化点（任意）<input id="trPoint${i}" type="number" min="0" step="1" inputmode="numeric" placeholder="不明" value="${trDraft.values[i].points??''}" oninput="trPreview()"></label><label class="tr-input-label">レベルアップ<select id="trMode${i}" onchange="trPreview()"><option value="auto">自動判定</option><option value="up">あり</option><option value="same">なし</option></select></label><div id="trResult${i}" class="tr-muted"></div></div>`).join('')}</div><div id="trPreviewTotal" class="tr-info" style="margin-top:8px"></div><h3 style="margin-top:14px">強化したメンバー（複数選択）</h3><div id="trMemberGrid" class="tr-membergrid"></div><div id="trSelected"></div><label class="tr-muted" style="display:flex;align-items:center;gap:5px;margin-top:10px"><input type="checkbox" id="trComplete" ${trDraft.complete?'checked':''} onchange="trPreview()">この時間帯の強化者は全員特定済み（整合性確認・任意）</label><p class="tr-muted">1人選択なら確定合計点を自動割り当て。複数人の場合は合計が人数×15点のとき各15点を自動確定します。それ以外は手入力または点数未確定で保存できます。</p><div class="actions"><button class="ghost" onclick="trCloseRecord()">取消</button><button class="primary" onclick="trSaveRecord()">保存</button></div>`;
+ box.innerHTML=`<div class="tr-split"><h3>${existing?'記録編集':'強化記録を追加'}</h3><button class="ghost" onclick="trCloseRecord()">閉じる</button></div><div class="tr-fields"><label>ゲーム内日付<input type="date" id="trDate" value="${trDraft.day}" onchange="trPreview()"></label><label>時間帯<select id="trHour" onchange="trPreview()">${Array.from({length:24},(_,i)=>(i+5)%24).map(h=>`<option value="${h}" ${h===trDraft.hour?'selected':''}>${h}時台</option>`).join('')}</select></label></div><p class="tr-muted">変動した残り必要値だけ入力してください。空欄は変動なし。点数だけ分かる場合は、判明点を入力すると残り値を自動計算します。</p><div class="tr-editgrid">${TR_TYPES.map((t,i)=>`<div class="tr-card" id="trEditCard${i}" style="--tr-color:${t.color}"><div class="tr-title">${t.name}のトロフィー</div><div class="tr-muted" id="trPrior${i}"></div><label class="tr-input-label">次のレベルまで（残り値）<input id="trRest${i}" type="number" min="0" step="1" inputmode="numeric" placeholder="変動なし" value="${trDraft.values[i].rest??''}" oninput="trPreview()"></label><label class="tr-input-label">判明した強化点（任意）<input id="trPoint${i}" type="number" min="0" step="1" inputmode="numeric" placeholder="不明" value="${trDraft.values[i].points??''}" oninput="trPreview()"></label><label class="tr-input-label">レベルアップ<select id="trMode${i}" onchange="trPreview()"><option value="auto">自動判定</option><option value="up">あり</option><option value="same">なし</option></select></label><div id="trResult${i}" class="tr-muted"></div><div id="trAuditType${i}" class="tr-audit-type" hidden></div></div>`).join('')}</div><div id="trPreviewTotal" class="tr-info" style="margin-top:8px"></div><h3 style="margin-top:14px">強化したメンバー（複数選択）</h3><div id="trMemberGrid" class="tr-membergrid"></div><div id="trSelected"></div><label class="tr-muted" style="display:flex;align-items:center;gap:5px;margin-top:10px"><input type="checkbox" id="trComplete" ${trDraft.complete?'checked':''} onchange="trPreview()">この時間帯の強化者は全員特定済み（任意）</label><div id="trAssignmentAudit" aria-live="polite"></div><p class="tr-muted">1人選択なら確定合計点を自動割り当て。複数人の場合は合計が人数×15点のとき各15点を自動確定します。それ以外は手入力または点数未確定で保存できます。</p><div class="actions"><button class="ghost" onclick="trCloseRecord()">取消</button><button class="primary" onclick="trSaveRecord()">保存</button></div>`;
  trDraft.values.forEach((v,i)=>document.getElementById('trMode'+i).value=v.mode);trRenderMemberGrid();trPreview();box.scrollIntoView({block:'start',behavior:'smooth'});
 }
 function trEditRecord(id){trOpenRecord(id)}
@@ -408,14 +540,20 @@ function trReadDraft(){
 function trPreview(){
  try{const d=trReadDraft(),p=trReplay({...trophyData,records:[...trophyData.records.filter(r=>r.id!==d.id),d]}),x=p.rows.find(x=>x.r.id===d.id);
  x.changes.forEach((c,i)=>{document.getElementById('trPrior'+i).textContent='前回 Lv.'+x.before[i].lv+' ／ 残り '+trFmt(x.before[i].rest);document.getElementById('trResult'+i).textContent='→ Lv.'+c.lv+' ／ 残り '+trFmt(c.rest)+' ／ '+trDeltaText(c)+(c.estimated?'（残り値推定）':'')+(c.issue?'｜'+c.issue:'')});
+ x.audit.types.forEach((a,i)=>{
+  const card=document.getElementById('trEditCard'+i),el=document.getElementById('trAuditType'+i);
+  if(card)card.classList?.toggle('tr-audit-card-bad',a.status==='bad');
+  if(el){el.hidden=!['bad','pending','unselected'].includes(a.status);el.className='tr-audit-type'+(a.status==='bad'?' tr-audit-type-bad':'');el.textContent=a.text;}
+ });
+ document.getElementById('trAssignmentAudit').innerHTML=trAuditMarkup(x.audit,true);
  x.alloc.forEach((m,i)=>{
   const el=document.getElementById('trAutoPoint'+i);if(el)el.textContent=m.auto?'自動確定 '+m.known+'点':'自動判定（未確定）';
   const t=trTargets(x,m),extra=document.getElementById('trTargetEdit'+i),hint=document.getElementById('trTargetHint'+i);
   if(extra)extra.hidden=!(t.possible.length>1||Array.isArray(m.targets)&&m.targets.length);
   if(hint)hint.textContent=t.invalid?'指定先が変動記録と一致しません':t.confirmed.length?'確認：'+t.confirmed.map(i=>TR_TYPES[i].name).join('・'):t.possible.length?'候補：'+t.possible.map(i=>TR_TYPES[i].name).join('・'):'';
  });
- document.getElementById('trPreviewTotal').textContent=(x.total==null?'確定 '+trFmt(x.known)+'点 ＋ 未確定':'合計 '+trFmt(x.total)+'点')+(x.warnings.length?' ｜ '+x.warnings.join(' / '):'');
- return {d,x,p};}catch(e){trDraft?.members.forEach((_,i)=>{const el=document.getElementById('trAutoPoint'+i);if(el)el.textContent='自動判定（未確定）'});document.getElementById('trPreviewTotal').textContent=e.message;return null}
+ document.getElementById('trPreviewTotal').textContent=(x.total==null?'確定 '+trFmt(x.known)+'点 ＋ 未確定':'合計 '+trFmt(x.total)+'点')+(x.audit.status==='bad'?' ｜ ⚠ 人数・点数 要確認（下の詳細を確認）':'')+(x.warnings.filter(w=>!x.audit.messages.includes(w)).length?' ｜ '+x.warnings.filter(w=>!x.audit.messages.includes(w)).join(' / '):'');
+ return {d,x,p};}catch(e){trDraft?.members.forEach((_,i)=>{const el=document.getElementById('trAutoPoint'+i);if(el)el.textContent='自動判定（未確定）'});for(let i=0;i<3;i++){document.getElementById('trEditCard'+i)?.classList?.toggle('tr-audit-card-bad',false);const el=document.getElementById('trAuditType'+i);if(el)el.hidden=true}const a=document.getElementById('trAssignmentAudit');if(a)a.innerHTML='';document.getElementById('trPreviewTotal').textContent=e.message;return null}
 }
 function trSaveRecord(){const result=trPreview();if(!result)return alert('入力内容をご確認ください');const {d,x,p}=result;
  const b=x.changes.find(c=>c.issue&&!c.issue.includes('DB'));
